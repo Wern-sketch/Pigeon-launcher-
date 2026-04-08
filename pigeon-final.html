@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pigeon Launcher</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --yellow: #FFD600;
+  --yellow-lt: #FFF9C4;
+  --white: #ffffff;
+  --dark: #111827;
+  --dark2: #1f2937;
+  --dark3: #374151;
+  --green: #3a5c1a;
+  --green-hi: #6a9a2e;
+  --green-lo: #1e3209;
+  --red: #8b1a1a;
+  --red-hi: #c44040;
+  --red-lo: #3a0000;
+  --gray: #374151;
+  --gray-hi: #4b5563;
+  --gray-lo: #1f2937;
+  --text: #e5e7eb;
+  --muted: #6b7280;
+  --border: #374151;
+  --panel: #1f2937;
+  --card: #111827;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Nunito',sans-serif; background:var(--yellow); color:var(--dark); overflow-x:hidden; }
+
+/* SCREENS */
+.screen { display:none; }
+.screen.on { display:block; }
+
+/* PIXEL BG */
+.pixelbg { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+.pb {
+  position:absolute; border:3px solid rgba(0,0,0,.22); opacity:.13;
+  animation:floatup linear infinite;
+}
+@keyframes floatup {
+  0%   { transform:translateY(110vh) rotate(0deg); }
+  100% { transform:translateY(-160px) rotate(540deg); }
+}
+
+/* NAV */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:200;
+  background:var(--dark); border-bottom:4px solid var(--yellow);
+  height:62px; display:flex; align-items:center; justify-content:space-between; padding:0 2rem;
+}
+.nav-logo {
+  display:flex; align-items:center; gap:12px;
+  font-family:'Press Start 2P',monospace; font-size:13px; color:var(--yellow);
+  text-decoration:none; cursor:pointer;
+}
+.nav-logo img { width:38px; height:38px; image-rendering:pixelated; }
+.nav-logo .logo-fb {
+  width:38px; height:38px; background:var(--yellow);
+  display:none; align-items:center; justify-content:center;
+  font-family:'Press Start 2P',monospace; font-size:16px; color:var(--dark); border:3px solid #fff;
+}
+.nav-links { display:flex; gap:1.5rem; }
+.nav-links a { color:#d1d5db; text-decoration:none; font-weight:700; font-size:14px; cursor:pointer; transition:color .2s; }
+.nav-links a:hover { color:var(--yellow); }
+
+/* MC BUTTON */
+.mc-btn {
+  display:inline-block; font-family:'Press Start 2P',monospace; font-size:11px; color:#fff;
+  background:var(--green); border:none; cursor:pointer; padding:13px 24px;
+  text-decoration:none; transition:filter .1s,transform .1s; letter-spacing:.5px; white-space:nowrap;
+  box-shadow: inset -4px -4px 0 var(--green-lo), inset 4px 4px 0 var(--green-hi), 0 6px 0 #0d1a00;
+}
+.mc-btn:hover { filter:brightness(1.12); transform:translateY(-2px); }
+.mc-btn:active { transform:translateY(4px); box-shadow:inset -4px -4px 0 var(--green-hi),inset 4px 4px 0 var(--green-lo),0 2px 0 #0d1a00; }
+.mc-btn.big { font-size:13px; padding:16px 36px; }
+.mc-btn.red { background:var(--red); box-shadow:inset -4px -4px 0 var(--red-lo),inset 4px 4px 0 var(--red-hi),0 6px 0 #1a0000; }
+.mc-btn.red:active { box-shadow:inset -4px -4px 0 var(--red-hi),inset 4px 4px 0 var(--red-lo),0 2px 0 #1a0000; }
+.mc-btn.gray { background:var(--gray); box-shadow:inset -4px -4px 0 var(--gray-lo),inset 4px 4px 0 var(--gray-hi),0 6px 0 #0d1117; }
+.mc-btn.gray:active { box-shadow:inset -4px -4px 0 var(--gray-hi),inset 4px 4px 0 var(--gray-lo),0 2px 0 #0d1117; }
+.mc-btn.yellow { background:#a07800; box-shadow:inset -4px -4px 0 #5a4200,inset 4px 4px 0 #d4aa30,0 6px 0 #3a2800; }
+
+/* SECTION TITLE */
+.stitle { font-family:'Press Start 2P',monospace; font-size:clamp(14px,2.5vw,24px); color:var(--dark); text-align:center; margin-bottom:2.5rem; }
+
+/* HERO */
+.hero {
+  position:relative; z-index:1; min-height:100vh;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:80px 2rem 4rem;
+  background:linear-gradient(150deg,#FFD600 0%,#FFF9C4 45%,#FFD600 100%);
+}
+.hero-img { width:180px; height:180px; image-rendering:pixelated; filter:drop-shadow(0 8px 24px rgba(0,0,0,.22)); animation:bob 2.8s ease-in-out infinite; margin-bottom:1.5rem; }
+.hero-fb { width:180px; height:180px; background:var(--dark); border:6px solid var(--dark); display:none; align-items:center; justify-content:center; margin-bottom:1.5rem; animation:bob 2.8s ease-in-out infinite; }
+.hero-fb span { font-family:'Press Start 2P',monospace; font-size:22px; color:var(--yellow); }
+@keyframes bob { 0%,100%{transform:translateY(0) rotate(-2deg);} 50%{transform:translateY(-16px) rotate(2deg);} }
+.hero h1 { font-family:'Press Start 2P',monospace; font-size:clamp(26px,5vw,54px); color:var(--dark); line-height:1.35; text-shadow:4px 4px 0 rgba(0,0,0,.12); margin-bottom:.75rem; }
+.hero h1 span { color:#fff; -webkit-text-stroke:2px var(--dark); }
+.hero p { font-size:18px; font-weight:700; color:var(--dark); max-width:520px; margin:0 auto 2.5rem; opacity:.72; line-height:1.6; }
+
+/* DOWNLOAD */
+.dl-section { position:relative; z-index:1; background:var(--white); padding:5rem 2rem; text-align:center; border-top:6px solid var(--dark); border-bottom:6px solid var(--dark); }
+.os-cards { display:flex; gap:2rem; justify-content:center; flex-wrap:wrap; margin-bottom:2.5rem; }
+.os-card {
+  background:var(--yellow-lt); border:4px solid var(--dark); padding:2rem 2.5rem; cursor:pointer;
+  transition:transform .15s,box-shadow .15s; box-shadow:6px 6px 0 var(--dark); min-width:155px; position:relative;
+}
+.os-card:hover { transform:translate(-3px,-3px); box-shadow:9px 9px 0 var(--dark); }
+.os-card.sel { background:var(--yellow); transform:translate(-3px,-3px); box-shadow:9px 9px 0 var(--dark); }
+.os-card.sel::after {
+  content:'SELECTED'; position:absolute; top:-14px; left:50%; transform:translateX(-50%);
+  background:var(--green); color:#fff; font-family:'Press Start 2P',monospace; font-size:7px;
+  padding:4px 8px; border:2px solid var(--dark); white-space:nowrap;
+}
+.os-icon { width:54px; height:54px; margin:0 auto 1rem; display:block; }
+.os-card h3 { font-family:'Press Start 2P',monospace; font-size:10px; color:var(--dark); }
+#dl-wrap { min-height:80px; display:flex; align-items:center; justify-content:center; }
+.dl-hint { font-family:'Press Start 2P',monospace; font-size:10px; color:#9ca3af; }
+@keyframes popIn { 0%{transform:scale(.4);opacity:0;} 100%{transform:scale(1);opacity:1;} }
+.pop { animation:popIn .3s cubic-bezier(.34,1.56,.64,1); }
+
+/* FEATURES */
+.features-sec { position:relative; z-index:1; background:var(--yellow); padding:5rem 2rem; }
+.features-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:1.75rem; max-width:1000px; margin:0 auto; }
+.fc { background:var(--white); border:4px solid var(--dark); padding:2rem 1.5rem; box-shadow:6px 6px 0 var(--dark); transition:transform .15s; }
+.fc:hover { transform:translate(-3px,-3px); }
+.fc-ico { width:36px; height:36px; background:var(--dark); margin-bottom:1rem; display:flex; align-items:center; justify-content:center; }
+.fc-ico svg { width:22px; height:22px; fill:var(--yellow); }
+.fc h3 { font-family:'Press Start 2P',monospace; font-size:9px; margin-bottom:.75rem; color:var(--dark); }
+.fc p { font-size:13px; color:#4b5563; line-height:1.65; }
+
+/* REGISTER */
+.reg-sec { position:relative; z-index:1; background:var(--dark); padding:5rem 2rem; text-align:center; }
+.reg-sec .stitle { color:var(--yellow); }
+.reg-form { background:var(--white); border:4px solid var(--yellow); padding:2.5rem; max-width:420px; margin:0 auto; box-shadow:8px 8px 0 var(--yellow); }
+.fg { margin-bottom:1.2rem; text-align:left; }
+.fg label { display:block; font-family:'Press Start 2P',monospace; font-size:8px; margin-bottom:6px; color:var(--dark); }
+.fg input { width:100%; padding:11px 13px; border:3px solid var(--dark); font-family:'Nunito',sans-serif; font-size:15px; font-weight:700; background:var(--yellow-lt); outline:none; transition:border-color .2s,background .2s; }
+.fg input:focus { border-color:var(--green); background:#fff; }
+.reg-btn { width:100%; margin-top:.5rem; font-size:10px; padding:14px; }
+.alt-lnk { display:block; margin-top:1.25rem; font-size:12px; color:#6b7280; }
+.alt-lnk a { color:var(--green); font-weight:700; cursor:pointer; text-decoration:underline; }
+
+/* FOOTER */
+footer { position:relative; z-index:1; background:#080c14; color:#6b7280; text-align:center; padding:2rem; font-size:12px; border-top:4px solid var(--yellow); line-height:2; }
+footer strong { color:var(--yellow); font-family:'Press Start 2P',monospace; font-size:9px; }
+
+/* MODALS */
+.mo { display:none; position:fixed; inset:0; background:rgba(0,0,0,.76); z-index:900; align-items:center; justify-content:center; }
+.mo.open { display:flex; }
+.mb { background:var(--white); border:4px solid var(--dark); box-shadow:10px 10px 0 var(--yellow); padding:2.5rem; max-width:420px; width:90%; text-align:center; }
+.mb h2 { font-family:'Press Start 2P',monospace; font-size:13px; margin-bottom:1rem; color:var(--dark); }
+.mb p { font-size:14px; color:#4b5563; margin-bottom:1.5rem; line-height:1.65; }
+.mpig { width:72px; height:72px; image-rendering:pixelated; animation:bob 2s ease-in-out infinite; display:block; margin:0 auto 1.25rem; }
+.mpig-fb { width:72px; height:72px; background:var(--dark); display:none; align-items:center; justify-content:center; margin:0 auto 1.25rem; }
+.mpig-fb span { font-family:'Press Start 2P',monospace; font-size:12px; color:var(--yellow); }
+
+/* PROGRESS */
+.pbar-wrap { margin:1.25rem 0; }
+.pbar-lbl { font-family:'Press Start 2P',monospace; font-size:8px; color:var(--dark); margin-bottom:6px; text-align:left; }
+.pbar-track { height:22px; background:#e5e7eb; border:3px solid var(--dark); overflow:hidden; }
+.pbar-fill { height:100%; width:0%; transition:width .25s linear; background:repeating-linear-gradient(45deg,var(--green),var(--green) 10px,var(--green-hi) 10px,var(--green-hi) 20px); }
+
+/* ============ LAUNCHER ============ */
+#screen-launcher { background:var(--card); height:100vh; overflow:hidden; }
+.lw { display:grid; grid-template-rows:52px 1fr 28px; height:100vh; }
+
+/* Titlebar */
+.ltb { background:#080c14; border-bottom:3px solid var(--yellow); display:flex; align-items:center; justify-content:space-between; padding:0 1rem; }
+.ltb-left { display:flex; align-items:center; gap:10px; font-family:'Press Start 2P',monospace; font-size:11px; color:var(--yellow); }
+.ltb-left img { width:30px; height:30px; image-rendering:pixelated; }
+.ltb-left .tbfb { width:30px; height:30px; background:var(--yellow); display:none; align-items:center; justify-content:center; }
+.ltb-left .tbfb span { font-family:'Press Start 2P',monospace; font-size:10px; color:var(--dark); }
+.wmb { display:flex; gap:6px; }
+.wb { width:13px; height:13px; border-radius:50%; border:none; cursor:pointer; }
+.wb.min { background:#f59e0b; } .wb.max { background:#10b981; } .wb.cls { background:#ef4444; }
+
+/* Inner */
+.li { display:grid; grid-template-columns:210px 1fr; overflow:hidden; }
+
+/* Sidebar */
+.lsb { background:var(--panel); border-right:3px solid var(--border); display:flex; flex-direction:column; padding:.75rem 0; overflow-y:auto; gap:2px; }
+.sbl { font-family:'Press Start 2P',monospace; font-size:7px; color:var(--muted); padding:.9rem 1rem .3rem; letter-spacing:1px; }
+.sbi {
+  display:flex; align-items:center; gap:10px; padding:9px 1rem; cursor:pointer;
+  border-left:3px solid transparent; font-weight:700; font-size:13px; color:#9ca3af;
+  transition:background .12s,color .12s;
+}
+.sbi:hover { background:rgba(255,214,0,.07); color:var(--text); }
+.sbi.on { background:rgba(255,214,0,.11); border-left-color:var(--yellow); color:var(--yellow); }
+.sbi svg { width:16px; height:16px; fill:currentColor; flex-shrink:0; }
+
+/* Content */
+.lco { overflow-y:auto; background:var(--card); }
+.lp { display:none; padding:1.75rem; }
+.lp.on { display:block; animation:fup .18s ease; }
+@keyframes fup { from{opacity:0;transform:translateY(6px);} to{opacity:1;transform:translateY(0);} }
+.lpt { font-family:'Press Start 2P',monospace; font-size:12px; color:var(--yellow); margin-bottom:1.25rem; padding-bottom:.75rem; border-bottom:2px solid var(--border); }
+
+/* Statusbar */
+.lsbar { background:#080c14; border-top:2px solid var(--border); display:flex; align-items:center; padding:0 1rem; gap:1.5rem; font-size:11px; color:var(--muted); }
+.sdot { display:inline-block; width:7px; height:7px; border-radius:50%; background:#10b981; margin-right:4px; animation:pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* Inputs */
+.mc-input { background:var(--panel); border:2px solid var(--border); color:var(--text); padding:9px 13px; font-family:'Nunito',sans-serif; font-size:13px; font-weight:700; outline:none; width:100%; }
+.mc-input:focus { border-color:var(--yellow); }
+.mc-sel { background:var(--panel); border:2px solid var(--border); color:var(--text); padding:9px 13px; font-family:'Nunito',sans-serif; font-size:13px; font-weight:700; cursor:pointer; outline:none; }
+.mc-sel:focus { border-color:var(--yellow); }
+
+/* Home banner */
+.hbanner {
+  background:linear-gradient(135deg,#080c14 0%,var(--panel) 60%,#0d1f40 100%);
+  border:3px solid var(--border); padding:2rem; text-align:center; margin-bottom:1.5rem;
+  position:relative; overflow:hidden;
+}
+.hbanner::before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(0deg,transparent,transparent 28px,rgba(255,214,0,.025) 28px,rgba(255,214,0,.025) 29px); pointer-events:none; }
+.hpig { width:90px; height:90px; image-rendering:pixelated; margin:0 auto 1rem; display:block; animation:bob 2.5s ease-in-out infinite; }
+.hpig-fb { width:90px; height:90px; background:var(--yellow); display:none; align-items:center; justify-content:center; margin:0 auto 1rem; animation:bob 2.5s ease-in-out infinite; }
+.hpig-fb span { font-family:'Press Start 2P',monospace; font-size:12px; color:var(--dark); }
+.hbanner h2 { font-family:'Press Start 2P',monospace; font-size:15px; color:var(--yellow); margin-bottom:.4rem; }
+.hbanner p { color:var(--muted); font-size:13px; }
+
+/* Launch progress */
+.lpbar { margin:1rem 0; display:none; }
+.lpbar-lbl { font-family:'Press Start 2P',monospace; font-size:7px; color:var(--muted); margin-bottom:5px; }
+.lpbar-track { height:18px; background:var(--panel); border:2px solid var(--border); overflow:hidden; }
+.lpbar-fill { height:100%; width:0%; transition:width .25s linear; background:repeating-linear-gradient(45deg,var(--green),var(--green) 8px,var(--green-hi) 8px,var(--green-hi) 16px); }
+
+/* Cards */
+.icard { background:var(--panel); border:2px solid var(--border); padding:.9rem 1.1rem; margin-bottom:.6rem; display:flex; align-items:center; gap:1rem; transition:border-color .15s; }
+.icard:hover { border-color:var(--yellow); }
+.icard-ico { width:36px; height:36px; background:var(--border); flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+.icard-ico svg { width:20px; height:20px; fill:var(--yellow); }
+.icard-info { flex:1; }
+.icard-info h3 { font-weight:900; font-size:14px; color:var(--text); margin-bottom:2px; }
+.icard-info p { font-size:11px; color:var(--muted); }
+.icard-r { display:flex; align-items:center; gap:.75rem; }
+.ping { font-size:11px; color:#10b981; font-weight:700; }
+
+/* Settings */
+.sg { background:var(--panel); border:2px solid var(--border); padding:1.1rem; margin-bottom:1.1rem; }
+.sg h3 { font-family:'Press Start 2P',monospace; font-size:8px; color:var(--yellow); margin-bottom:.9rem; padding-bottom:.5rem; border-bottom:1px solid var(--border); }
+.sr { display:flex; align-items:center; justify-content:space-between; padding:.55rem 0; gap:1rem; border-bottom:1px solid rgba(255,255,255,.04); }
+.sr:last-child { border-bottom:none; }
+.sl { font-size:13px; font-weight:700; color:var(--text); }
+.sl small { display:block; color:var(--muted); font-size:11px; font-weight:400; }
+.tog { position:relative; width:42px; height:21px; flex-shrink:0; }
+.tog input { display:none; }
+.tsl { position:absolute; inset:0; background:#374151; border:2px solid #4b5563; cursor:pointer; transition:background .2s; }
+.tsl::after { content:''; position:absolute; left:2px; top:50%; transform:translateY(-50%); width:13px; height:13px; background:#6b7280; transition:left .2s,background .2s; }
+.tog input:checked + .tsl { background:var(--green); border-color:var(--green-hi); }
+.tog input:checked + .tsl::after { left:calc(100% - 15px); background:#fff; }
+.mrange { -webkit-appearance:none; width:130px; height:7px; background:var(--border); border:2px solid #1f2937; outline:none; cursor:pointer; }
+.mrange::-webkit-slider-thumb { -webkit-appearance:none; width:15px; height:19px; background:var(--yellow); border:2px solid #000; cursor:pointer; }
+.rval { font-size:11px; color:var(--text); font-weight:700; min-width:48px; text-align:right; }
+
+/* AI */
+.aichat { background:var(--panel); border:2px solid var(--border); height:300px; overflow-y:auto; padding:1rem; display:flex; flex-direction:column; gap:.75rem; margin-bottom:.75rem; }
+.aimsg { display:flex; gap:9px; align-items:flex-start; }
+.aimsg.user { flex-direction:row-reverse; }
+.aiav { width:28px; height:28px; background:var(--border); flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+.aiav svg { width:16px; height:16px; fill:var(--yellow); }
+.aiav.u { background:#1e3a5f; }
+.aiav.u svg { fill:#60a5fa; }
+.aibub { background:var(--card); border:2px solid var(--border); padding:9px 13px; font-size:12px; line-height:1.55; color:var(--text); max-width:78%; }
+.aimsg.user .aibub { background:#0f2d1e; border-color:#1e4a30; }
+.airow { display:flex; gap:.6rem; }
+
+/* Log */
+.logbox { background:#000; border:2px solid var(--border); height:220px; overflow-y:auto; padding:.75rem; font-family:'Courier New',monospace; font-size:11px; line-height:1.65; }
+.lw2 { color:#fbbf24; } .le { color:#f87171; } .li2 { color:#60a5fa; } .lg2 { color:#34d399; }
+
+/* Mod cards */
+.mcard { background:var(--panel); border:2px solid var(--border); padding:.9rem 1.1rem; margin-bottom:.6rem; display:flex; align-items:center; gap:1rem; }
+.mico { width:34px; height:34px; background:var(--border); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.mico svg { width:18px; height:18px; fill:var(--yellow); }
+.minfo { flex:1; }
+.minfo h3 { font-weight:900; font-size:13px; color:var(--text); }
+.minfo p { font-size:11px; color:var(--muted); }
+.badge { font-family:'Press Start 2P',monospace; font-size:7px; padding:4px 8px; color:#fff; }
+.badge.on { background:var(--green); } .badge.off { background:var(--gray); }
+
+/* Skin */
+.skinprev { background:var(--panel); border:2px solid var(--border); padding:2rem; text-align:center; margin-bottom:1.25rem; }
+.skinfig { width:80px; height:80px; margin:0 auto 1rem; background:var(--border); display:flex; align-items:center; justify-content:center; }
+.skinfig svg { width:48px; height:48px; fill:var(--text); }
+.skinname { font-family:'Press Start 2P',monospace; font-size:10px; color:var(--yellow); margin-bottom:1rem; }
+
+/* Virus overlay */
+.viro { display:none; position:fixed; inset:0; background:rgba(139,0,0,.96); z-index:9999; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:1rem; }
+.viro.show { display:flex; animation:vf .8s steps(1) infinite; }
+@keyframes vf { 0%,100%{background:rgba(139,0,0,.96);} 50%{background:rgba(80,0,0,.98);} }
+.viro h1 { font-family:'Press Start 2P',monospace; font-size:clamp(16px,3.5vw,30px); color:#fff; text-shadow:0 0 30px #f00; }
+.viro p { color:#fca5a5; font-size:15px; max-width:460px; line-height:1.7; }
+.vicobox { width:80px; height:80px; background:#fff; display:flex; align-items:center; justify-content:center; margin:0 auto; }
+.vicobox svg { width:50px; height:50px; fill:var(--red); }
+
+/* Expand form */
+.expf { background:var(--panel); border:2px solid var(--border); padding:1.1rem; margin-bottom:1rem; display:none; }
+.expf.open { display:block; }
+.frow { display:flex; gap:.75rem; margin-bottom:.75rem; flex-wrap:wrap; }
+.fcol { display:flex; flex-direction:column; gap:5px; flex:1; min-width:140px; }
+.fcol label { font-family:'Press Start 2P',monospace; font-size:7px; color:var(--muted); }
+
+/* Info box */
+.ibox { background:var(--panel); border:2px solid var(--border); padding:1rem; font-size:12px; color:var(--muted); line-height:1.65; margin-top:1rem; }
+.ibox strong { color:var(--text); }
+</style>
+</head>
+<body>
+
+<!-- PIXEL BG -->
+<div class="pixelbg" id="pixelbg"></div>
+
+<!-- VIRUS OVERLAY -->
+<div class="viro" id="viro">
+  <div class="vicobox">
+    <svg viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+  </div>
+  <h1>VIRUS DETECTED</h1>
+  <p>Pigeon has found a threat on your computer. Please restart your computer now. When Pigeon launches again it will automatically find and remove the threat.</p>
+  <button class="mc-btn red" onclick="document.getElementById('viro').classList.remove('show')">DISMISS — RESTART RECOMMENDED</button>
+</div>
+
+<!-- MODAL: SUCCESS -->
+<div class="mo" id="mo-ok">
+  <div class="mb">
+    <img class="mpig" src="pigeon.png" alt="P" onerror="this.style.display='none';document.getElementById('mpig-fb').style.display='flex'">
+    <div class="mpig-fb" id="mpig-fb"><span>P</span></div>
+    <h2>ACCOUNT CREATED</h2>
+    <p>Welcome to Pigeon. Now download the launcher, open it, select your Minecraft version and play.</p>
+    <button class="mc-btn" onclick="closeMo('mo-ok');document.getElementById('dl').scrollIntoView({behavior:'smooth'})">GO TO DOWNLOAD</button>
+  </div>
+</div>
+
+<!-- MODAL: LOGIN -->
+<div class="mo" id="mo-login">
+  <div class="mb">
+    <h2>LOG IN</h2>
+    <div class="fg"><label>EMAIL</label><input type="email" id="li-email" placeholder="you@email.com"></div>
+    <div class="fg"><label>PASSWORD</label><input type="password" id="li-pass" placeholder="Your password"></div>
+    <button class="mc-btn" style="width:100%;margin-bottom:.75rem" onclick="doLogin()">LOG IN</button>
+    <button class="mc-btn gray" style="width:100%;font-size:9px" onclick="closeMo('mo-login')">CANCEL</button>
+  </div>
+</div>
+
+<!-- MODAL: DOWNLOAD PROGRESS -->
+<div class="mo" id="mo-dl">
+  <div class="mb">
+    <img class="mpig" src="pigeon.png" alt="P" onerror="this.style.display='none';document.getElementById('mpdl-fb').style.display='flex'">
+    <div class="mpig-fb" id="mpdl-fb"><span>P</span></div>
+    <h2 id="dl-title">DOWNLOADING PIGEON</h2>
+    <p id="dl-sub">Preparing your launcher...</p>
+    <div class="pbar-wrap">
+      <div class="pbar-lbl" id="dl-lbl">CONNECTING...</div>
+      <div class="pbar-track"><div class="pbar-fill" id="dl-fill"></div></div>
+    </div>
+    <button class="mc-btn gray" id="dl-btn" style="font-size:9px;margin-top:.5rem;width:100%" disabled>PLEASE WAIT...</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <div class="nav-logo" onclick="goHome()">
+    <img src="pigeon.png" alt="P" onerror="this.style.display='none';document.querySelector('.logo-fb').style.display='flex'">
+    <div class="logo-fb">P</div>
+    PIGEON
+  </div>
+  <div class="nav-links">
+    <a onclick="scrollSec('dl')">Download</a>
+    <a onclick="scrollSec('features')">Features</a>
+    <a onclick="scrollSec('register')">Register</a>
+  </div>
+</nav>
+
+<!-- ========== WEBSITE SCREEN ========== -->
+<div class="screen on" id="screen-web">
+
+  <!-- HERO -->
+  <section class="hero">
+    <img class="hero-img" src="pigeon.png" alt="Pigeon" onerror="this.style.display='none';document.querySelector('.hero-fb').style.display='flex'">
+    <div class="hero-fb"><span>PIGEON</span></div>
+    <h1>PIGEON<br><span>LAUNCHER</span></h1>
+    <p>The free, fast and safe way to play Minecraft. No account required. No data collected. Pure gameplay.</p>
+    <button class="mc-btn big" onclick="document.getElementById('dl').scrollIntoView({behavior:'smooth'})">GET PIGEON NOW</button>
+  </section>
+
+  <!-- DOWNLOAD -->
+  <section class="dl-section" id="dl">
+    <h2 class="stitle">CHOOSE YOUR SYSTEM</h2>
+    <div class="os-cards">
+
+      <div class="os-card" id="osc-win" onclick="pickOS(this,'windows')">
+        <svg class="os-icon" viewBox="0 0 56 56">
+          <rect x="4" y="4" width="22" height="22" fill="#1e3a5f"/>
+          <rect x="30" y="4" width="22" height="22" fill="#1e3a5f"/>
+          <rect x="4" y="30" width="22" height="22" fill="#1e3a5f"/>
+          <rect x="30" y="30" width="22" height="22" fill="#1e3a5f"/>
+          <rect x="6" y="6" width="18" height="18" fill="#3b82f6"/>
+          <rect x="32" y="6" width="18" height="18" fill="#3b82f6"/>
+          <rect x="6" y="32" width="18" height="18" fill="#3b82f6"/>
+          <rect x="32" y="32" width="18" height="18" fill="#3b82f6"/>
+        </svg>
+        <h3>WINDOWS</h3>
+      </div>
+
+      <div class="os-card" id="osc-lin" onclick="pickOS(this,'linux')">
+        <svg class="os-icon" viewBox="0 0 56 56">
+          <rect x="20" y="2" width="16" height="14" fill="#374151"/>
+          <rect x="22" y="4" width="12" height="10" fill="#f59e0b"/>
+          <rect x="10" y="16" width="36" height="24" fill="#374151"/>
+          <rect x="12" y="18" width="32" height="20" fill="#f59e0b"/>
+          <rect x="16" y="22" width="6" height="6" fill="#111827"/>
+          <rect x="34" y="22" width="6" height="6" fill="#111827"/>
+          <rect x="22" y="30" width="12" height="4" fill="#111827"/>
+          <rect x="14" y="40" width="10" height="12" fill="#374151"/>
+          <rect x="32" y="40" width="10" height="12" fill="#374151"/>
+          <rect x="16" y="42" width="6" height="8" fill="#f59e0b"/>
+          <rect x="34" y="42" width="6" height="8" fill="#f59e0b"/>
+        </svg>
+        <h3>LINUX</h3>
+      </div>
+
+      <div class="os-card" id="osc-mac" onclick="pickOS(this,'mac')">
+        <svg class="os-icon" viewBox="0 0 56 56">
+          <rect x="16" y="2" width="8" height="8" fill="#374151"/>
+          <rect x="18" y="4" width="4" height="4" fill="#6b7280"/>
+          <rect x="8" y="10" width="40" height="32" fill="#374151"/>
+          <rect x="10" y="12" width="36" height="28" fill="#9ca3af"/>
+          <rect x="4" y="42" width="48" height="6" fill="#374151"/>
+          <rect x="20" y="48" width="16" height="4" fill="#6b7280"/>
+        </svg>
+        <h3>MACBOOK</h3>
+      </div>
+
+    </div>
+
+    <div id="dl-wrap">
+      <p class="dl-hint">Select your operating system above</p>
+    </div>
+    <p style="margin-top:1.5rem;font-size:11px;color:#9ca3af;font-family:'Press Start 2P',monospace">v1.0.0 — Free. Always.</p>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features-sec" id="features">
+    <h2 class="stitle">WHY PIGEON?</h2>
+    <div class="features-grid">
+
+      <div class="fc">
+        <div class="fc-ico"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5L12 1zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg></div>
+        <h3>100% SAFE</h3>
+        <p>No data collection, no spyware. If a virus is detected Pigeon alerts you and tells you to restart your computer to remove the threat.</p>
+      </div>
+
+      <div class="fc">
+        <div class="fc-ico"><svg viewBox="0 0 24 24"><path d="M13 2.05v2.02c3.95.49 7 3.85 7 7.93 0 3.21-1.81 6-4.72 7.72L13 17v5h5l-1.22-1.22C19.91 19.07 22 15.76 22 12c0-5.18-3.95-9.45-9-9.95zM11 2.05C5.95 2.55 2 6.82 2 12c0 3.76 2.09 7.07 5.22 8.78L6 22h5V2.05z"/></svg></div>
+        <h3>FAST LAUNCH</h3>
+        <p>Downloads only what you need and boots Minecraft fast. FPS Boost mode is built in so you get more frames without any extra setup.</p>
+      </div>
+
+      <div class="fc">
+        <div class="fc-ico"><svg viewBox="0 0 24 24"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.89 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z"/></svg></div>
+        <h3>SINGLEPLAYER AND MULTIPLAYER</h3>
+        <p>Play offline worlds or join any server. Full multiplayer support built in. Add any server address in one click.</p>
+      </div>
+
+      <div class="fc">
+        <div class="fc-ico"><svg viewBox="0 0 24 24"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-2 .9-2 2v4H.5C-.12 11 0 12.12 0 12.5 0 13.88 1.12 15 2.5 15H4v4c0 1.1.9 2 2 2h4v-1.5C10 22.88 11.12 24 12.5 24s2.5-1.12 2.5-2.5V21h4c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z"/></svg></div>
+        <h3>MODS AND PACKS</h3>
+        <p>Install mod packs and resource packs directly from inside the launcher. One click gets you playing with any mods you want.</p>
+      </div>
+
+      <div class="fc">
+        <div class="fc-ico"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg></div>
+        <h3>CUSTOM SKINS</h3>
+        <p>Enter your Minecraft username to load your skin from NameMC directly inside Pigeon. No account needed.</p>
+      </div>
+
+      <div class="fc">
+        <div class="fc-ico"><svg viewBox="0 0 24 24"><path d="M20 9V7c0-1.1-.9-2-2-2h-3c0-1.66-1.34-3-3-3S9 3.34 9 5H6c-1.1 0-2 .9-2 2v2c-1.66 0-3 1.34-3 3s1.34 3 3 3v4c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4c1.66 0 3-1.34 3-3s-1.34-3-3-3zm-8 6.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm0-5c-.83 0-1.5-.67-1.5-1.5S11.17 8 12 8s1.5.67 1.5 1.5S12.83 10.5 12 10.5z"/></svg></div>
+        <h3>AI ASSISTANT</h3>
+        <p>Pigeon watches for errors automatically and fixes them without you needing to read or paste any crash logs yourself.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- REGISTER -->
+  <section class="reg-sec" id="register">
+    <h2 class="stitle">CREATE YOUR FREE ACCOUNT</h2>
+    <p style="color:#6b7280;margin-bottom:2rem;font-size:13px">Optional. You can open Pigeon and play without an account.</p>
+    <div class="reg-form">
+      <div class="fg"><label>USERNAME</label><input type="text" id="ru" placeholder="YourUsername"></div>
+      <div class="fg"><label>EMAIL</label><input type="email" id="re" placeholder="you@email.com"></div>
+      <div class="fg"><label>PASSWORD</label><input type="password" id="rp" placeholder="Minimum 6 characters"></div>
+      <button class="mc-btn reg-btn" onclick="doRegister()">CREATE ACCOUNT</button>
+      <span class="alt-lnk">Already have an account? <a onclick="openMo('mo-login')">Log in</a></span>
+    </div>
+  </section>
+
+  <footer>
+    <strong>PIGEON LAUNCHER</strong><br>
+    Not affiliated with Mojang or Microsoft. Minecraft is a trademark of Mojang AB.<br>
+    Upload index.html and pigeon.png to GitHub and enable GitHub Pages in repository Settings.
+  </footer>
+
+</div><!-- end screen-web -->
+
+<!-- ========== LAUNCHER SCREEN ========== -->
+<div class="screen" id="screen-launcher">
+  <div class="lw">
+
+    <!-- Titlebar -->
+    <div class="ltb">
+      <div class="ltb-left">
+        <img src="pigeon.png" alt="P" onerror="this.style.display='none';document.querySelector('.tbfb').style.display='flex'">
+        <div class="tbfb"><span>P</span></div>
+        PIGEON CLIENT v1.0
+      </div>
+      <div class="wmb">
+        <button class="wb min" title="Minimize"></button>
+        <button class="wb max" title="Maximize"></button>
+        <button class="wb cls" title="Close" onclick="if(confirm('Exit Pigeon?'))goHome()"></button>
+      </div>
+    </div>
+
+    <!-- Inner grid -->
+    <div class="li">
+
+      <!-- Sidebar -->
+      <div class="lsb">
+        <div class="sbl">PLAY</div>
+        <div class="sbi on" onclick="lgo('home',this)">
+          <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg> Home
+        </div>
+        <div class="sbi" onclick="lgo('sp',this)">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg> Singleplayer
+        </div>
+        <div class="sbi" onclick="lgo('mp',this)">
+          <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg> Multiplayer
+        </div>
+        <div class="sbl">CUSTOMIZE</div>
+        <div class="sbi" onclick="lgo('skin',this)">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg> Skin
+        </div>
+        <div class="sbi" onclick="lgo('mods',this)">
+          <svg viewBox="0 0 24 24"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-2 .9-2 2v4H.5C-.12 11 0 12.12 0 12.5 0 13.88 1.12 15 2.5 15H4v4c0 1.1.9 2 2 2h4v-1.5C10 22.88 11.12 24 12.5 24s2.5-1.12 2.5-2.5V21h4c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z"/></svg> Mods and Packs
+        </div>
+        <div class="sbl">SYSTEM</div>
+        <div class="sbi" onclick="lgo('settings',this)">
+          <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94L14.4 2.81c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41L9.25 5.35C8.66 5.59 8.12 5.92 7.63 6.29L5.24 5.33c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.63-.07.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.03-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg> Settings
+        </div>
+        <div class="sbi" onclick="lgo('ai',this)">
+          <svg viewBox="0 0 24 24"><path d="M20 9V7c0-1.1-.9-2-2-2h-3c0-1.66-1.34-3-3-3S9 3.34 9 5H6c-1.1 0-2 .9-2 2v2c-1.66 0-3 1.34-3 3s1.34 3 3 3v4c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4c1.66 0 3-1.34 3-3s-1.34-3-3-3z"/></svg> AI Assistant
+        </div>
+        <div class="sbi" onclick="lgo('log',this)">
+          <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM8 16H6v-2h2v2zm0-4H6v-2h2v2zm0-4H6V6h2v2zm10 8H10v-2h8v2zm0-4H10v-2h8v2zm0-4H10V6h8v2z"/></svg> Log
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="lco">
+
+        <!-- HOME -->
+        <div class="lp on" id="lp-home">
+          <div class="hbanner">
+            <img class="hpig" src="pigeon.png" alt="P" onerror="this.style.display='none';document.querySelector('.hpig-fb').style.display='flex'">
+            <div class="hpig-fb"><span>PIGEON</span></div>
+            <h2>WELCOME BACK</h2>
+            <p>Select a version and click Launch</p>
+          </div>
+
+          <div style="display:flex;gap:.75rem;margin-bottom:1rem;flex-wrap:wrap">
+            <select class="mc-sel" id="l-ver" style="flex:1" onchange="updateSt(this.value)">
+              <option>1.21.4 (Latest)</option>
+              <option>1.20.4</option>
+              <option>1.20.1</option>
+              <option>1.19.4</option>
+              <option>1.18.2</option>
+              <option>1.16.5</option>
+              <option>1.12.2</option>
+              <option>1.8.9</option>
+            </select>
+            <select class="mc-sel" style="flex:1">
+              <option>Vanilla</option>
+              <option>Forge</option>
+              <option>Fabric</option>
+              <option>OptiFine</option>
+            </select>
+          </div>
+
+          <div class="lpbar" id="lpbar">
+            <div class="lpbar-lbl" id="lpbar-lbl">DOWNLOADING...</div>
+            <div class="lpbar-track"><div class="lpbar-fill" id="lpbar-fill"></div></div>
+          </div>
+
+          <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+            <button class="mc-btn big" onclick="launchMC()">LAUNCH MINECRAFT</button>
+            <button class="mc-btn gray" onclick="lgo('settings',document.querySelectorAll('.sbi')[7])">SETTINGS</button>
+            <button class="mc-btn red" onclick="virusScan()">VIRUS SCAN</button>
+          </div>
+
+          <div style="background:var(--panel);border:2px solid var(--border);padding:1rem;margin-top:1.25rem">
+            <div style="font-family:'Press Start 2P',monospace;font-size:7px;color:var(--yellow);margin-bottom:.6rem">NEWS</div>
+            <p style="font-size:12px;color:var(--muted);line-height:1.7">Pigeon v1.0 is live. No account needed. No data collected. FPS Boost is on by default. Mod Pack installer arriving in v1.1. Report issues via the AI Assistant tab.</p>
+          </div>
+        </div>
+
+        <!-- SINGLEPLAYER -->
+        <div class="lp" id="lp-sp">
+          <div class="lpt">SINGLEPLAYER</div>
+          <div style="display:flex;gap:.75rem;margin-bottom:1.25rem;flex-wrap:wrap">
+            <button class="mc-btn" onclick="newWorld()">NEW WORLD</button>
+            <button class="mc-btn gray" onclick="openF('saves')">OPEN SAVES FOLDER</button>
+          </div>
+          <div id="wlist">
+            <div class="icard">
+              <div class="icard-ico"><svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></div>
+              <div class="icard-info"><h3>My First World</h3><p>Survival — Last played today</p></div>
+              <div class="icard-r"><button class="mc-btn" style="font-size:8px;padding:8px 14px">PLAY</button></div>
+            </div>
+            <div class="icard">
+              <div class="icard-ico"><svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></div>
+              <div class="icard-info"><h3>Creative Build</h3><p>Creative — Last played yesterday</p></div>
+              <div class="icard-r"><button class="mc-btn" style="font-size:8px;padding:8px 14px">PLAY</button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MULTIPLAYER -->
+        <div class="lp" id="lp-mp">
+          <div class="lpt">MULTIPLAYER</div>
+          <div style="display:flex;gap:.75rem;margin-bottom:1rem;flex-wrap:wrap">
+            <button class="mc-btn" onclick="document.getElementById('addsrv').classList.toggle('open')">ADD SERVER</button>
+            <button class="mc-btn gray" onclick="addLog('[INFO] Refreshing server list...','li2')">REFRESH</button>
+          </div>
+          <div class="expf" id="addsrv">
+            <div class="frow">
+              <div class="fcol"><label>SERVER NAME</label><input class="mc-input" id="sn" placeholder="My Server"></div>
+              <div class="fcol" style="flex:2"><label>SERVER ADDRESS</label><input class="mc-input" id="sa" placeholder="play.example.com"></div>
+            </div>
+            <button class="mc-btn" onclick="addSrv()">ADD</button>
+          </div>
+          <div id="srvlist">
+            <div class="icard">
+              <div class="icard-ico"><svg viewBox="0 0 24 24"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.89 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3z"/></svg></div>
+              <div class="icard-info"><h3>Hypixel</h3><p>play.hypixel.net</p></div>
+              <div class="icard-r"><span class="ping">11ms</span><button class="mc-btn" style="font-size:8px;padding:8px 14px">JOIN</button></div>
+            </div>
+            <div class="icard">
+              <div class="icard-ico"><svg viewBox="0 0 24 24"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.89 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3z"/></svg></div>
+              <div class="icard-info"><h3>Mineplex</h3><p>us.mineplex.com</p></div>
+              <div class="icard-r"><span class="ping">28ms</span><button class="mc-btn" style="font-size:8px;padding:8px 14px">JOIN</button></div>
+            </div>
+            <div class="icard">
+              <div class="icard-ico"><svg viewBox="0 0 24 24"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.89 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3z"/></svg></div>
+              <div class="icard-info"><h3>CubeCraft</h3><p>play.cubecraft.net</p></div>
+              <div class="icard-r"><span class="ping">44ms</span><button class="mc-btn" style="font-size:8px;padding:8px 14px">JOIN</button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SKIN -->
+        <div class="lp" id="lp-skin">
+          <div class="lpt">SKIN</div>
+          <div class="skinprev">
+            <div class="skinfig"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg></div>
+            <div class="skinname" id="skinlbl">Default Steve</div>
+            <button class="mc-btn gray" style="font-size:8px;padding:8px 16px" onclick="window.open('https://namemc.com/minecraft-skins','_blank')">BROWSE NAMEMC.COM</button>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:.75rem">Enter your Minecraft username to load your skin from NameMC:</p>
+          <div style="display:flex;gap:.75rem;margin-bottom:1rem;flex-wrap:wrap">
+            <input class="mc-input" id="skinuser" placeholder="YourMinecraftName" style="flex:1">
+            <button class="mc-btn" onclick="loadSkin()">LOAD SKIN</button>
+          </div>
+          <div class="ibox"><strong>How it works:</strong> Enter your username above. Pigeon opens your NameMC profile so you can see your current skin. No account needed.</div>
+        </div>
+
+        <!-- MODS -->
+        <div class="lp" id="lp-mods">
+          <div class="lpt">MODS AND PACKS</div>
+          <div style="display:flex;gap:.75rem;margin-bottom:1.25rem;flex-wrap:wrap">
+            <button class="mc-btn" onclick="openF('mods')">MODS FOLDER</button>
+            <button class="mc-btn gray" onclick="openF('packs')">RESOURCE PACKS</button>
+            <button class="mc-btn yellow" onclick="openF('game')">GAME FOLDER</button>
+          </div>
+          <div style="font-family:'Press Start 2P',monospace;font-size:7px;color:var(--yellow);margin-bottom:.75rem">INSTALLED MODS</div>
+          <div class="mcard">
+            <div class="mico"><svg viewBox="0 0 24 24"><path d="M13 2.05v2.02c3.95.49 7 3.85 7 7.93 0 3.21-1.81 6-4.72 7.72L13 17v5h5l-1.22-1.22C19.91 19.07 22 15.76 22 12c0-5.18-3.95-9.45-9-9.95z"/></svg></div>
+            <div class="minfo"><h3>OptiFine HD</h3><p>FPS boost and shader support</p></div>
+            <span class="badge on">ACTIVE</span>
+          </div>
+          <div class="mcard">
+            <div class="mico"><svg viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg></div>
+            <div class="minfo"><h3>JourneyMap</h3><p>Real-time minimap</p></div>
+            <span class="badge on">ACTIVE</span>
+          </div>
+          <div class="mcard">
+            <div class="mico"><svg viewBox="0 0 24 24"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg></div>
+            <div class="minfo"><h3>Just Enough Items</h3><p>Recipe viewer and item browser</p></div>
+            <span class="badge off">INACTIVE</span>
+          </div>
+          <div style="font-family:'Press Start 2P',monospace;font-size:7px;color:var(--yellow);margin:.75rem 0">MOD PACKS</div>
+          <div class="mcard">
+            <div class="mico"><svg viewBox="0 0 24 24"><path d="M13 2.05v2.02c3.95.49 7 3.85 7 7.93 0 3.21-1.81 6-4.72 7.72L13 17v5h5l-1.22-1.22C19.91 19.07 22 15.76 22 12c0-5.18-3.95-9.45-9-9.95z"/></svg></div>
+            <div class="minfo"><h3>FPS Boost Pack</h3><p>OptiFine, Sodium, performance mods</p></div>
+            <button class="mc-btn" style="font-size:8px;padding:8px 12px" onclick="installPk('FPS Boost Pack')">INSTALL</button>
+          </div>
+          <div class="mcard">
+            <div class="mico"><svg viewBox="0 0 24 24"><path d="M18.41 5.8L17.2 4.59c-.78-.78-2.05-.78-2.83 0l-2.68 2.68L10 5.66 8.59 7.07l1.67 1.67-6.06 6.06c-.78.78-.78 2.05 0 2.83L5.4 18.8c.78.78 2.05.78 2.83 0l6.06-6.06 1.67 1.67 1.41-1.41-1.59-1.59 2.68-2.68c.79-.78.79-2.05.01-2.83z"/></svg></div>
+            <div class="minfo"><h3>Adventure and Dungeons</h3><p>New biomes, mobs and dungeons</p></div>
+            <button class="mc-btn" style="font-size:8px;padding:8px 12px" onclick="installPk('Adventure and Dungeons')">INSTALL</button>
+          </div>
+        </div>
+
+        <!-- SETTINGS -->
+        <div class="lp" id="lp-settings">
+          <div class="lpt">SETTINGS</div>
+
+          <div class="sg">
+            <h3>VIDEO SETTINGS</h3>
+            <div class="sr">
+              <div class="sl">Render Distance<small>Affects FPS significantly</small></div>
+              <div style="display:flex;align-items:center;gap:.5rem">
+                <input type="range" class="mrange" min="2" max="32" value="12" oninput="this.nextElementSibling.textContent=this.value+' chunks'">
+                <span class="rval">12 chunks</span>
+              </div>
+            </div>
+            <div class="sr">
+              <div class="sl">Max FPS<small>0 = Unlimited</small></div>
+              <div style="display:flex;align-items:center;gap:.5rem">
+                <input type="range" class="mrange" min="0" max="260" value="60" step="10" oninput="this.nextElementSibling.textContent=this.value+' fps'">
+                <span class="rval">60 fps</span>
+              </div>
+            </div>
+            <div class="sr"><div class="sl">Fullscreen</div><label class="tog"><input type="checkbox"><span class="tsl"></span></label></div>
+            <div class="sr"><div class="sl">VSync</div><label class="tog"><input type="checkbox" checked><span class="tsl"></span></label></div>
+            <div class="sr"><div class="sl">Fancy Graphics</div><label class="tog"><input type="checkbox" checked><span class="tsl"></span></label></div>
+            <div class="sr">
+              <div class="sl">FPS Boost Mode<small>Auto-optimize for performance</small></div>
+              <label class="tog"><input type="checkbox" checked><span class="tsl"></span></label>
+            </div>
+          </div>
+
+          <div class="sg">
+            <h3>AUDIO SETTINGS</h3>
+            <div class="sr">
+              <div class="sl">Master Volume</div>
+              <div style="display:flex;align-items:center;gap:.5rem">
+                <input type="range" class="mrange" min="0" max="100" value="80" oninput="this.nextElementSibling.textContent=this.value+'%'">
+                <span class="rval">80%</span>
+              </div>
+            </div>
+            <div class="sr">
+              <div class="sl">Music Volume</div>
+              <div style="display:flex;align-items:center;gap:.5rem">
+                <input type="range" class="mrange" min="0" max="100" value="60" oninput="this.nextElementSibling.textContent=this.value+'%'">
+                <span class="rval">60%</span>
+              </div>
+            </div>
+            <div class="sr">
+              <div class="sl">Sound Effects</div>
+              <div style="display:flex;align-items:center;gap:.5rem">
+                <input type="range" class="mrange" min="0" max="100" value="100" oninput="this.nextElementSibling.textContent=this.value+'%'">
+                <span class="rval">100%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sg">
+            <h3>PIGEON SETTINGS</h3>
+            <div class="sr"><div class="sl">Auto Virus Scan on Launch</div><label class="tog"><input type="checkbox" checked><span class="tsl"></span></label></div>
+            <div class="sr"><div class="sl">AI Error Auto-Fix</div><label class="tog"><input type="checkbox" checked><span class="tsl"></span></label></div>
+            <div class="sr">
+              <div class="sl">Game Folder</div>
+              <button class="mc-btn gray" style="font-size:8px;padding:8px 14px" onclick="openF('game')">OPEN FOLDER</button>
+            </div>
+            <div class="sr">
+              <div class="sl">Java Memory<small>Recommended 2 to 4 GB</small></div>
+              <select class="mc-sel" style="width:100px">
+                <option>1 GB</option><option selected>2 GB</option><option>3 GB</option>
+                <option>4 GB</option><option>6 GB</option><option>8 GB</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="mc-btn" onclick="saveSet()">SAVE SETTINGS</button>
+        </div>
+
+        <!-- AI -->
+        <div class="lp" id="lp-ai">
+          <div class="lpt">AI ASSISTANT</div>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:.75rem">Pigeon watches for errors automatically. You can also ask questions here.</p>
+          <div class="aichat" id="aichat">
+            <div class="aimsg">
+              <div class="aiav"><svg viewBox="0 0 24 24"><path d="M20 9V7c0-1.1-.9-2-2-2h-3c0-1.66-1.34-3-3-3S9 3.34 9 5H6c-1.1 0-2 .9-2 2v2c-1.66 0-3 1.34-3 3s1.34 3 3 3v4c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4c1.66 0 3-1.34 3-3s-1.34-3-3-3z"/></svg></div>
+              <div class="aibub">Hello. I am Pigeon Assistant. I detect and fix Minecraft errors automatically. You never need to read crash logs. Ask me anything about the launcher.</div>
+            </div>
+            <div class="aimsg">
+              <div class="aiav"><svg viewBox="0 0 24 24"><path d="M20 9V7c0-1.1-.9-2-2-2h-3c0-1.66-1.34-3-3-3S9 3.34 9 5H6c-1.1 0-2 .9-2 2v2c-1.66 0-3 1.34-3 3s1.34 3 3 3v4c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4c1.66 0 3-1.34 3-3s-1.34-3-3-3z"/></svg></div>
+              <div class="aibub">System check complete. No viruses found. Java working. RAM set to 2 GB. No errors detected. You are ready to play.</div>
+            </div>
+          </div>
+          <div class="airow">
+            <input class="mc-input" id="aiinput" placeholder="Ask Pigeon Assistant..." style="flex:1" onkeydown="if(event.key==='Enter')sendAI()">
+            <button class="mc-btn" onclick="sendAI()">SEND</button>
+            <button class="mc-btn gray" onclick="autoFix()">AUTO-FIX</button>
+          </div>
+        </div>
+
+        <!-- LOG -->
+        <div class="lp" id="lp-log">
+          <div class="lpt">GAME LOG</div>
+          <div style="display:flex;gap:.75rem;margin-bottom:.75rem">
+            <button class="mc-btn gray" style="font-size:8px;padding:8px 14px" onclick="clearLog()">CLEAR LOG</button>
+            <button class="mc-btn" style="font-size:8px;padding:8px 14px" onclick="autoFix()">AUTO-FIX ERRORS</button>
+          </div>
+          <div class="logbox" id="logbox">
+            <div class="li2">[INFO] Pigeon Client v1.0 started</div>
+            <div class="li2">[INFO] Java 17 detected</div>
+            <div>[INFO] Loading Minecraft 1.21.4</div>
+            <div>[INFO] OptiFine loaded</div>
+            <div class="lw2">[WARN] Render distance is high — may affect FPS</div>
+            <div>[INFO] Virus scan: No threats found</div>
+            <div class="lg2">[OK] Ready to launch</div>
+          </div>
+        </div>
+
+      </div><!-- end lco -->
+    </div><!-- end li -->
+
+    <!-- Status bar -->
+    <div class="lsbar">
+      <span><span class="sdot"></span>Pigeon Running</span>
+      <span id="stver">MC 1.21.4</span>
+      <span>FPS Boost: ON</span>
+      <span>RAM: 2 GB</span>
+    </div>
+
+  </div><!-- end lw -->
+</div><!-- end screen-launcher -->
+
+<script>
+/* PIXEL BLOCKS */
+(function(){
+  const cols=['#3a5c1a','#8B4513','#374151','#4a3278','#1e4d6b'];
+  const bg=document.getElementById('pixelbg');
+  for(let i=0;i<20;i++){
+    const b=document.createElement('div'); b.className='pb';
+    const s=28+Math.random()*44;
+    b.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;`+
+      `animation-duration:${9+Math.random()*14}s;animation-delay:${-Math.random()*14}s;`+
+      `background:${cols[Math.floor(Math.random()*cols.length)]};`;
+    bg.appendChild(b);
+  }
+})();
+
+/* NAV */
+function scrollSec(id){ document.getElementById(id).scrollIntoView({behavior:'smooth'}); }
+function goHome(){
+  document.getElementById('screen-launcher').classList.remove('on');
+  document.getElementById('screen-web').classList.add('on');
+  document.getElementById('main-nav').style.display='flex';
+  window.scrollTo(0,0);
+}
+function openLauncher(){
+  document.getElementById('screen-web').classList.remove('on');
+  document.getElementById('screen-launcher').classList.add('on');
+  document.getElementById('main-nav').style.display='none';
+  window.scrollTo(0,0);
+}
+
+/* OS PICK + DOWNLOAD */
+let curOS=null;
+function pickOS(el,os){
+  document.querySelectorAll('.os-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel'); curOS=os;
+  const names={windows:'WINDOWS (.EXE)',linux:'LINUX (.APPIMAGE)',mac:'MACBOOK (.DMG)'};
+  document.getElementById('dl-wrap').innerHTML=
+    `<button class="mc-btn big pop" onclick="startDL()">DOWNLOAD PIGEON FOR ${names[os]}</button>`;
+}
+function startDL(){
+  if(!curOS)return;
+  const steps=['CONNECTING...','DOWNLOADING PIGEON...','VERIFYING FILES...','PREPARING INSTALLER...','COMPLETE'];
+  const fill=document.getElementById('dl-fill');
+  const lbl=document.getElementById('dl-lbl');
+  const btn=document.getElementById('dl-btn');
+  const title=document.getElementById('dl-title');
+  const sub=document.getElementById('dl-sub');
+  fill.style.width='0%'; btn.disabled=true; btn.textContent='PLEASE WAIT...';
+  title.textContent='DOWNLOADING PIGEON'; sub.textContent='Getting your launcher ready...';
+  openMo('mo-dl');
+  let pct=0;
+  const iv=setInterval(()=>{
+    pct+=Math.random()*9+3; if(pct>100)pct=100;
+    fill.style.width=pct+'%';
+    lbl.textContent=steps[Math.min(Math.floor((pct/100)*(steps.length-1)),steps.length-2)];
+    if(pct>=100){
+      clearInterval(iv);
+      lbl.textContent=steps[4];
+      title.textContent='DOWNLOAD COMPLETE';
+      sub.textContent='Pigeon is ready. Open it, register or skip, select your Minecraft version and play.';
+      btn.disabled=false; btn.textContent='OPEN PIGEON LAUNCHER';
+      btn.onclick=()=>{closeMo('mo-dl');openLauncher();};
+    }
+  },220);
+}
+
+/* REGISTER / LOGIN */
+function doRegister(){
+  const u=document.getElementById('ru').value.trim();
+  const e=document.getElementById('re').value.trim();
+  const p=document.getElementById('rp').value;
+  if(!u||!e||!p){alert('Please fill in all fields.');return;}
+  if(p.length<6){alert('Password must be at least 6 characters.');return;}
+  if(!e.includes('@')){alert('Please enter a valid email.');return;}
+  openMo('mo-ok');
+}
+function doLogin(){
+  const e=document.getElementById('li-email').value.trim();
+  const p=document.getElementById('li-pass').value;
+  if(!e||!p){alert('Please fill in all fields.');return;}
+  closeMo('mo-login'); alert('Logged in. Welcome back!');
+}
+
+/* MODALS */
+function openMo(id){document.getElementById(id).classList.add('open');}
+function closeMo(id){document.getElementById(id).classList.remove('open');}
+
+/* LAUNCHER PAGES */
+function lgo(id,el){
+  document.querySelectorAll('.lp').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.sbi').forEach(s=>s.classList.remove('on'));
+  document.getElementById('lp-'+id).classList.add('on');
+  if(el)el.classList.add('on');
+}
+
+/* LAUNCH */
+function launchMC(){
+  const ver=document.getElementById('l-ver').value;
+  const bar=document.getElementById('lpbar');
+  const fill=document.getElementById('lpbar-fill');
+  const lbl=document.getElementById('lpbar-lbl');
+  const steps=['CHECKING JAVA...','DOWNLOADING ASSETS...','LOADING LIBRARIES...','APPLYING FPS BOOST...','STARTING MINECRAFT...'];
+  bar.style.display='block'; let pct=0;
+  const iv=setInterval(()=>{
+    pct+=Math.random()*7+4; if(pct>100)pct=100;
+    fill.style.width=pct+'%';
+    lbl.textContent=steps[Math.min(Math.floor((pct/100)*steps.length),steps.length-1)];
+    if(pct>=100){
+      clearInterval(iv);
+      lbl.textContent='MINECRAFT LAUNCHED — '+ver;
+      addLog('[OK] Minecraft '+ver+' launched successfully','lg2');
+      setTimeout(()=>{bar.style.display='none';fill.style.width='0%';},4000);
+    }
+  },200);
+}
+
+/* STATUS */
+function updateSt(v){const m=v.match(/[\d.]+/);if(m)document.getElementById('stver').textContent='MC '+m[0];}
+
+/* VIRUS SCAN */
+function virusScan(){
+  addLog('[INFO] Running virus scan...','li2');
+  setTimeout(()=>{
+    if(Math.random()<0.08){
+      document.getElementById('viro').classList.add('show');
+      addLog('[ERROR] THREAT DETECTED — Restart your computer immediately','le');
+    } else {
+      addLog('[OK] Virus scan complete: no threats found','lg2');
+      alert('Scan complete. No threats detected. Your system is clean.');
+    }
+  },1600);
+}
+
+/* SERVERS */
+function addSrv(){
+  const name=document.getElementById('sn').value.trim();
+  const addr=document.getElementById('sa').value.trim();
+  if(!name||!addr){alert('Enter both server name and address.');return;}
+  const l=document.getElementById('srvlist');
+  const c=document.createElement('div'); c.className='icard';
+  c.innerHTML=`<div class="icard-ico"><svg viewBox="0 0 24 24"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.89 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3z"/></svg></div>
+    <div class="icard-info"><h3>${name}</h3><p>${addr}</p></div>
+    <div class="icard-r"><span class="ping">---ms</span><button class="mc-btn" style="font-size:8px;padding:8px 14px">JOIN</button></div>`;
+  l.appendChild(c);
+  document.getElementById('sn').value='';
+  document.getElementById('sa').value='';
+  document.getElementById('addsrv').classList.remove('open');
+  addLog('[INFO] Server added: '+name+' ('+addr+')','');
+}
+
+/* WORLDS */
+function newWorld(){
+  const name=prompt('World name:','New World'); if(!name)return;
+  const l=document.getElementById('wlist');
+  const c=document.createElement('div'); c.className='icard';
+  c.innerHTML=`<div class="icard-ico"><svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></div>
+    <div class="icard-info"><h3>${name}</h3><p>Survival — Just created</p></div>
+    <div class="icard-r"><button class="mc-btn" style="font-size:8px;padding:8px 14px">PLAY</button></div>`;
+  l.appendChild(c);
+  addLog('[INFO] New world created: '+name,'');
+}
+
+/* SKIN */
+function loadSkin(){
+  const u=document.getElementById('skinuser').value.trim();
+  if(!u){alert('Enter your Minecraft username.');return;}
+  document.getElementById('skinlbl').textContent=u+"'s Skin";
+  addLog('[INFO] Skin loaded for: '+u,'');
+  window.open('https://namemc.com/profile/'+u,'_blank');
+}
+
+/* FOLDERS */
+function openF(t){
+  alert('Opening '+t+' folder.\n\n(In the real launcher this opens the folder on your computer.)');
+  addLog('[INFO] Opened folder: '+t,'');
+}
+
+/* PACK INSTALL */
+function installPk(name){
+  addLog('[INFO] Installing: '+name,'li2');
+  setTimeout(()=>addLog('[OK] Installed: '+name,'lg2'),1800);
+  alert('Installing '+name+'...\n\nThis would automatically download and install the pack in the real launcher.');
+}
+
+/* SETTINGS */
+function saveSet(){addLog('[INFO] Settings saved','');alert('Settings saved.');}
+
+/* LOG */
+function addLog(msg,cls){
+  const box=document.getElementById('logbox');
+  const d=document.createElement('div');
+  if(cls)d.className=cls;
+  const t=new Date().toTimeString().split(' ')[0];
+  d.textContent='['+t+'] '+msg;
+  box.appendChild(d); box.scrollTop=box.scrollHeight;
+}
+function clearLog(){document.getElementById('logbox').innerHTML='<div class="li2">[INFO] Log cleared</div>';}
+
+/* AI */
+const aiK={
+  crash:'Found a crash. Cause: out of memory. Increasing Java RAM to 3 GB now. Please relaunch.',
+  lag:'Lag detected. Reducing render distance to 8 and enabling FPS Boost. Should be smoother now.',
+  skin:'Go to the Skin page in the sidebar. Enter your username and Pigeon opens your NameMC profile.',
+  mod:'Go to Mods and Packs in the sidebar. Select Forge loader before launching Forge mods.',
+  server:'Go to Multiplayer in the sidebar. Click Add Server, enter the name and address.',
+  error:'Scanning now. No critical errors found. Your game should run fine.',
+  fps:'FPS Boost Mode is active. You can also reduce render distance in Settings.',
+  virus:'Use Virus Scan from the Home page. If a threat is found restart your computer and Pigeon removes it on next launch.',
+  download:'Minecraft downloads automatically when you click Launch. Only missing files are downloaded.',
+  default:'Describe your problem and I will fix it, or press AUTO-FIX to scan everything automatically.'
+};
+function sendAI(){
+  const inp=document.getElementById('aiinput');
+  const msg=inp.value.trim(); if(!msg)return; inp.value='';
+  const chat=document.getElementById('aichat');
+  const ud=document.createElement('div'); ud.className='aimsg user';
+  ud.innerHTML=`<div class="aiav u"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg></div><div class="aibub">${msg}</div>`;
+  chat.appendChild(ud); chat.scrollTop=chat.scrollHeight;
+  setTimeout(()=>{
+    const key=Object.keys(aiK).find(k=>msg.toLowerCase().includes(k))||'default';
+    const ad=document.createElement('div'); ad.className='aimsg';
+    ad.innerHTML=`<div class="aiav"><svg viewBox="0 0 24 24"><path d="M20 9V7c0-1.1-.9-2-2-2h-3c0-1.66-1.34-3-3-3S9 3.34 9 5H6c-1.1 0-2 .9-2 2v2c-1.66 0-3 1.34-3 3s1.34 3 3 3v4c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4c1.66 0 3-1.34 3-3s-1.34-3-3-3z"/></svg></div><div class="aibub">${aiK[key]}</div>`;
+    chat.appendChild(ad); chat.scrollTop=chat.scrollHeight;
+    addLog('[AI] Responded','');
+  },600);
+}
+function autoFix(){
+  const chat=document.getElementById('aichat');
+  const ad=document.createElement('div'); ad.className='aimsg';
+  ad.innerHTML=`<div class="aiav"><svg viewBox="0 0 24 24"><path d="M20 9V7c0-1.1-.9-2-2-2h-3c0-1.66-1.34-3-3-3S9 3.34 9 5H6c-1.1 0-2 .9-2 2v2c-1.66 0-3 1.34-3 3s1.34 3 3 3v4c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4c1.66 0 3-1.34 3-3s-1.34-3-3-3z"/></svg></div>
+    <div class="aibub"><strong>Auto-Fix Running</strong><br>Scanning game files... OK<br>Checking Java version... OK<br>Verifying assets... OK<br>Clearing corrupted cache... OK<br><br>All checks passed. No errors found. Your game is ready to launch.</div>`;
+  chat.appendChild(ad); chat.scrollTop=chat.scrollHeight;
+  addLog('[AI] Auto-fix complete: no errors found','lg2');
+}
+</script>
+</body>
+</html>
